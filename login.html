@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login & Register</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 320px;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px gray;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            text-align: center;
+            color: #333;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 4px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 14px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: green;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: green;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            margin-top: 4px;
+        }
+
+        button:hover {
+            background: #006600;
+        }
+
+        .msg {
+            font-size: 13px;
+            padding: 9px 12px;
+            border-radius: 6px;
+            margin-bottom: 14px;
+            display: none;
+        }
+
+        .msg.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .msg.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .msg.show {
+            display: block;
+        }
+
+        .switch-link {
+            margin-top: 16px;
+            text-align: center;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .switch-link a {
+            color: green;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .switch-link a:hover {
+            text-decoration: underline;
+        }
+        #registerPanel { display: block; }
+        #loginPanel    { display: none;  }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div id="registerPanel">
+        <h2>Register</h2>
+        <div id="regMsg" class="msg"></div>
+
+        <label for="reg_username">Username:</label>
+        <input type="text" id="reg_username" placeholder="Enter username">
+
+        <label for="reg_email">Email:</label>
+        <input type="email" id="reg_email" placeholder="Enter email">
+
+        <label for="reg_password">Password:</label>
+        <input type="password" id="reg_password" placeholder="Min 6 characters">
+
+        <label for="reg_confirm">Confirm Password:</label>
+        <input type="password" id="reg_confirm" placeholder="Re-enter password">
+
+        <button onclick="register()">Register</button>
+
+        <p class="switch-link">
+            Already have an account? <a href="#" onclick="showLogin()">Login here</a>
+        </p>
+    </div>
+
+    <div id="loginPanel">
+        <h2>Login</h2>
+        <div id="loginMsg" class="msg"></div>
+
+        <label for="login_email">Email:</label>
+        <input type="email" id="login_email" placeholder="Enter your email">
+
+        <label for="login_password">Password:</label>
+        <input type="password" id="login_password" placeholder="Enter your password">
+
+        <button onclick="validateLogin()">Login</button>
+
+        <p class="switch-link">
+            Don't have an account? <a href="#" onclick="showRegister()">Register here</a>
+        </p>
+    </div>
+
+</div>
+
+<script>
+
+    var users = {};
+    function showMsg(id, text, type) {
+        var el = document.getElementById(id);
+        el.textContent = text;
+        el.className = "msg " + type + " show";
+    }
+    function showLogin() {
+        document.getElementById("registerPanel").style.display = "none";
+        document.getElementById("loginPanel").style.display   = "block";
+        document.getElementById("loginMsg").className = "msg";
+    }
+
+    function showRegister() {
+        document.getElementById("loginPanel").style.display   = "none";
+        document.getElementById("registerPanel").style.display = "block";
+        document.getElementById("regMsg").className = "msg";
+    }
+    function register() {
+        var username = document.getElementById("reg_username").value.trim();
+        var email    = document.getElementById("reg_email").value.trim();
+        var password = document.getElementById("reg_password").value;
+        var confirm  = document.getElementById("reg_confirm").value;
+        if (username === "" || email === "" || password === "" || confirm === "") {
+            showMsg("regMsg", "All fields are required!", "error");
+            return;
+        }
+        var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailPattern.test(email)) {
+            showMsg("regMsg", "Enter a valid email address!", "error");
+            return;
+        }
+        if (password.length < 6) {
+            showMsg("regMsg", "Password must be at least 6 characters!", "error");
+            return;
+        }
+        if (password !== confirm) {
+            showMsg("regMsg", "Passwords do not match!", "error");
+            return;
+        }
+        if (users[email]) {
+            showMsg("regMsg", "An account with this email already exists!", "error");
+            return;
+        }
+        users[email] = { username: username, password: password };
+        showMsg("regMsg", "Registration successful! You can now login.", "success");
+        
+        document.getElementById("reg_username").value = "";
+        document.getElementById("reg_email").value    = "";
+        document.getElementById("reg_password").value = "";
+        document.getElementById("reg_confirm").value  = "";
+    }
+    function validateLogin() {
+        var email    = document.getElementById("login_email").value.trim();
+        var password = document.getElementById("login_password").value;
+        if (email === "" || password === "") {
+            showMsg("loginMsg", "Please enter your email and password!", "error");
+            return;
+        }
+        if (!users[email]) {
+            showMsg("loginMsg", "No account found! Please register first.", "error");
+            return;
+        }
+        if (users[email].password !== password) {
+            showMsg("loginMsg", "Incorrect password! Please try again.", "error");
+            return;
+        }
+        showMsg("loginMsg", "Login successful! Welcome, " + users[email].username + "!", "success");
+
+        document.getElementById("login_email").value    = "";
+        document.getElementById("login_password").value = "";
+    }
+
+</script>
+
+</body>
+</html>

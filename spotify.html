@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spotify Song Downloader</title>
+
+<style>
+    *{
+        margin:0;
+        padding:0;
+        box-sizing:border-box;
+        font-family:Arial, sans-serif;
+    }
+
+    body{
+        height:100vh;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        background:linear-gradient(135deg,#1DB954,#191414);
+    }
+
+    .container{
+        background:white;
+        width:450px;
+        padding:30px;
+        border-radius:15px;
+        text-align:center;
+        box-shadow:0 0 15px rgba(0,0,0,0.3);
+    }
+
+    h1{
+        color:#1DB954;
+        margin-bottom:20px;
+    }
+
+    input{
+        width:100%;
+        padding:12px;
+        border:1px solid #ccc;
+        border-radius:5px;
+        margin-bottom:15px;
+    }
+
+    button{
+        background:#1DB954;
+        color:white;
+        border:none;
+        padding:12px 20px;
+        border-radius:5px;
+        cursor:pointer;
+        font-size:16px;
+    }
+
+    button:hover{
+        background:#169c46;
+    }
+
+    #result{
+        margin-top:20px;
+    }
+
+    img{
+        width:200px;
+        margin-top:10px;
+        border-radius:10px;
+    }
+
+    .download-btn{
+        display:inline-block;
+        margin-top:15px;
+        padding:10px 15px;
+        background:#1DB954;
+        color:white;
+        text-decoration:none;
+        border-radius:5px;
+    }
+
+    .download-btn:hover{
+        background:#169c46;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Spotify Song Downloader</h1>
+
+    <input
+        type="text"
+        id="spotifyLink"
+        placeholder="Paste Spotify Song Link">
+
+    <button onclick="downloadSong()">
+        Get Download Link
+    </button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+async function downloadSong() {
+
+    const spotifyLink =
+        document.getElementById("spotifyLink").value;
+
+    if(spotifyLink === ""){
+        alert("Please enter Spotify song link");
+        return;
+    }
+
+    const url =
+    `https://spotify-downloader9.p.rapidapi.com/downloadSong?songId=${encodeURIComponent(spotifyLink)}`;
+
+    const options = {
+        method: "GET",
+        headers: {
+            "x-rapidapi-key":
+            "fb936d5fbbmsh880e3dd82593ecep15a779jsnb9d3e7a60973",
+
+            "x-rapidapi-host":
+            "spotify-downloader9.p.rapidapi.com",
+
+            "Content-Type":
+            "application/json"
+        }
+    };
+
+    try {
+
+        document.getElementById("result").innerHTML =
+        "<p>Loading...</p>";
+
+        const response =
+            await fetch(url, options);
+
+        const data =
+            await response.json();
+
+        console.log(data);
+
+        if(data.success){
+
+            document.getElementById("result").innerHTML =
+            `
+            <h3>${data.data.title}</h3>
+            <p><b>Artist:</b> ${data.data.artist}</p>
+
+            <img src="${data.data.cover}" alt="Album Cover">
+
+            <br>
+
+            <a class="download-btn"
+               href="${data.data.downloadLink}"
+               target="_blank">
+               Download Song
+            </a>
+            `;
+        }
+        else{
+            document.getElementById("result").innerHTML =
+            "<p>Song not found!</p>";
+        }
+
+    }
+    catch(error){
+        console.error(error);
+
+        document.getElementById("result").innerHTML =
+        "<p>Error fetching song details.</p>";
+    }
+}
+</script>
+
+</body>
+</html>
